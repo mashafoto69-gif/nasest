@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Насест</string>
+    <string name="title_activity_main">Насест</string>
+    <string name="package_name">app.nasest.habits</string>
+    <string name="custom_url_scheme">app.nasest.habits</string>
+</resources>

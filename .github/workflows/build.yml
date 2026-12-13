@@ -1,0 +1,52 @@
+name: Сборка Насеста
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run sync
+      - name: Тестовый APK (ставится прямо на телефон)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nasest-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Файл для Google Play (AAB)
+        if: env.KEYSTORE_BASE64 != ''
+        working-directory: android
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          KEYSTORE_FILE="$RUNNER_TEMP/upload.p12" ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v7
+        if: env.KEYSTORE_BASE64 != ''
+        with:
+          name: nasest-google-play-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+  # Веб-версия и политика конфиденциальности (Settings → Pages → Source: GitHub Actions)
+  web:
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: www }
+      - id: deploy
+        uses: actions/deploy-pages@v5

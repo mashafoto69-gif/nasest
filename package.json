@@ -1,0 +1,21 @@
+{
+  "name": "nasest",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild src/native.js --bundle --minify --format=iife --outfile=www/native.js",
+    "sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@fontsource/neucha": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}
